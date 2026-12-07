@@ -282,6 +282,22 @@ msgstr "Añadir archivo"
 msgid "dashboard.add-shared"
 msgstr "Añadir como Biblioteca Compartida"
 
+#: src/app/main/ui/settings/options.cljs:139
+msgid "dashboard.canvas-settings.color"
+msgstr "Color de lienzo por defecto para páginas nuevas"
+
+#: src/app/main/ui/settings/options.cljs:135
+msgid "dashboard.canvas-settings.hint"
+msgstr "Las páginas nuevas empiezan con este color de fondo. Las existentes mantienen el suyo."
+
+#: src/app/main/ui/settings/options.cljs:148
+msgid "dashboard.canvas-settings.reset"
+msgstr "Restablecer"
+
+#: src/app/main/ui/settings/options.cljs:131
+msgid "dashboard.canvas-settings.title"
+msgstr "Lienzo"
+
 #: src/app/main/ui/settings/profile.cljs:79
 msgid "dashboard.change-email"
 msgstr "Cambiar correo"

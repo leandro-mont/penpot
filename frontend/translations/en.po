@@ -276,6 +276,22 @@ msgstr "Add file"
 msgid "dashboard.add-shared"
 msgstr "Add as Shared Library"
 
+#: src/app/main/ui/settings/options.cljs:139
+msgid "dashboard.canvas-settings.color"
+msgstr "Default canvas color for new pages"
+
+#: src/app/main/ui/settings/options.cljs:135
+msgid "dashboard.canvas-settings.hint"
+msgstr "New pages start with this background color. Existing pages keep their own."
+
+#: src/app/main/ui/settings/options.cljs:148
+msgid "dashboard.canvas-settings.reset"
+msgstr "Reset to default"
+
+#: src/app/main/ui/settings/options.cljs:131
+msgid "dashboard.canvas-settings.title"
+msgstr "Canvas"
+
 #: src/app/main/ui/settings/profile.cljs:79
 msgid "dashboard.change-email"
 msgstr "Change email"

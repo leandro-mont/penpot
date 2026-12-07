@@ -13,6 +13,7 @@
    [app.common.schema :as sm]
    [app.common.time :as ct]
    [app.common.transit :as t]
+   [app.common.types.color :as ctc]
    [app.common.types.plugins :as ctp]
    [app.common.uuid :as uuid]
    [app.config :as cf]
@@ -78,6 +79,7 @@
    [:workspace-visited {:optional true} ::sm/boolean]
    [:custom-shortcuts {:optional true}
     [:map-of {:gen/max 10} :keyword [:map-of :keyword :string]]]
+   [:default-page-background {:optional true} [:maybe ctc/schema:hex-color]]
    [:nudge {:optional true} schema:nudge]])
 
 (def schema:props-writeable

@@ -185,3 +185,50 @@
     (t/is (= [] (await (rename-page-events store page-id name))))
     (t/is (= [:app.main.data.changes/commit-changes]
              (map ptk/type (await (rename-page-events store page-id "Renamed")))))))
+
+;; ---------------------------------------------------------------------------
+;; A new page starts with the user's default canvas color, when set.
+;; ---------------------------------------------------------------------------
+
+(defn- set-default-page-background
+  [color]
+  (ptk/reify ::set-default-page-background
+    ptk/UpdateEvent
+    (update [_ state]
+      (assoc-in state [:profile :props :default-page-background] color))))
+
+(defn- get-new-page
+  [state old-ids]
+  (let [file-id (:current-file-id state)
+        data    (get-in state [:files file-id :data])
+        page-id (->> (:pages data)
+                     (remove (set old-ids))
+                     (first))]
+    (get-in data [:pages-index page-id])))
+
+(t/deftest create-page-uses-default-page-background
+  (t/async
+    done
+    (let [file    (cthf/sample-file :file1 :page-label :page1)
+          old-ids (get-in file [:data :pages])
+          store   (ths/setup-store file)
+          events  [(set-default-page-background "#1E1E1E")
+                   (dwpg/create-page {:file-id (:id file)})]]
+      (ths/run-store
+       store done events
+       (fn [state]
+         (t/is (= "#1E1E1E" (:background (get-new-page state old-ids)))))))))
+
+(t/deftest create-page-without-default-keeps-canvas-fallback
+  (t/async
+    done
+    (let [file    (cthf/sample-file :file1 :page-label :page1)
+          old-ids (get-in file [:data :pages])
+          store   (ths/setup-store file)
+          events  [(dwpg/create-page {:file-id (:id file)})]]
+      (ths/run-store
+       store done events
+       (fn [state]
+         (let [page (get-new-page state old-ids)]
+           (t/is (some? page))
+           (t/is (not (contains? page :background)))))))))

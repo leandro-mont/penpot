@@ -15,6 +15,8 @@
    [app.main.router :as rt]
    [app.main.store :as st]
    [app.main.ui.components.forms :as fm]
+   [app.main.ui.ds.buttons.button :refer [button*]]
+   [app.main.ui.ds.controls.input :refer [input*]]
    [app.main.ui.ds.controls.switch :refer [switch*]]
    [app.main.ui.ds.foundations.assets.icon :refer [icon*]]
    [app.main.ui.ds.foundations.typography :as t]
@@ -91,6 +93,60 @@
        :data-testid "submit-lang-change"
        :class (stl/css :btn-primary)}]]))
 
+(def ^:private default-canvas-color
+  "Canvas color that pages get when the user sets no default."
+  "#E8E9EA")
+
+(defn- on-canvas-color-reset
+  [_]
+  (st/emit! (du/update-profile-props {:default-page-background nil})))
+
+(mf/defc canvas-settings*
+  [{:keys [color]}]
+  (let [value*    (mf/use-state #(or color default-canvas-color))
+        value     (deref value*)
+
+        on-change
+        (mf/use-fn
+         (fn [event]
+           (reset! value* (dom/get-target-val event))))
+
+        ;; Saves once the picker closes, not on every step of a drag.
+        on-blur
+        (mf/use-fn
+         (mf/deps value color)
+         (fn [_]
+           (when (not= value (or color default-canvas-color))
+             (st/emit! (du/update-profile-props {:default-page-background value})))))]
+
+    (mf/with-effect [color]
+      (reset! value* (or color default-canvas-color)))
+
+    [:section {:class (stl/css :canvas-settings)
+               :aria-labelledby "canvas-settings-title"}
+     [:> heading* {:level 3
+                   :typography t/headline-small
+                   :class (stl/css :section-title)
+                   :id "canvas-settings-title"}
+      (tr "dashboard.canvas-settings.title")]
+     [:> text* {:as "p"
+                :typography t/body-small
+                :class (stl/css :canvas-settings-hint)}
+      (tr "dashboard.canvas-settings.hint")]
+     [:div {:class (stl/css :canvas-settings-row)}
+      [:> input* {:id "default-page-background"
+                  :type "color"
+                  :label (tr "dashboard.canvas-settings.color")
+                  :value value
+                  :on-change on-change
+                  :on-blur on-blur
+                  :data-testid "setting-default-page-background"}]
+      (when (some? color)
+        [:> button* {:variant "secondary"
+                     :type "button"
+                     :on-click on-canvas-color-reset}
+         (tr "dashboard.canvas-settings.reset")])]]))
+
 (defn ^:private go-settings-feedback
   [event]
   (dom/prevent-default event)
@@ -126,7 +182,8 @@
 (mf/defc options-page*
   []
   (let [profile (mf/deref refs/profile)
-        renderer (or (-> profile :props :renderer) :svg)]
+        renderer (or (-> profile :props :renderer) :svg)
+        bg-color (-> profile :props :default-page-background)]
     (mf/use-effect
      #(dom/set-html-title (tr "title.settings.options")))
 
@@ -139,6 +196,7 @@
                      :class (stl/css :page-title)
                      :id "options-section-title"}
         (tr "labels.settings")]
-       [:> options-form*]]
+       [:> options-form*]
+       [:> canvas-settings* {:color bg-color}]]
       (when (contains? cf/flags :render-switch)
         [:> webgl-settings* {:renderer renderer}])]]))

@@ -150,8 +150,13 @@
    (make-file-data file-id (uuid/next)))
 
   ([file-id page-id]
+   (make-file-data file-id page-id nil))
+
+  ([file-id page-id page-background]
    (let [page (when (some? page-id)
-                (ctp/make-empty-page {:id page-id :name "Page 1"}))]
+                (ctp/make-empty-page {:id page-id
+                                      :name "Page 1"
+                                      :background page-background}))]
 
      (cond-> (assoc empty-file-data :id file-id)
        (some? page)
@@ -173,7 +178,7 @@
            metadata backend ignore-sync-until created-at modified-at deleted-at]
     :as params}
 
-   & {:keys [create-page with-data page-id]
+   & {:keys [create-page with-data page-id page-background]
       :or {create-page true with-data true}}]
 
   (let [id          (or id (uuid/next))
@@ -184,9 +189,7 @@
         data
         (when with-data
           (if create-page
-            (if page-id
-              (make-file-data id page-id)
-              (make-file-data id))
+            (make-file-data id (or page-id (uuid/next)) page-background)
             (make-file-data id nil)))
 
         file

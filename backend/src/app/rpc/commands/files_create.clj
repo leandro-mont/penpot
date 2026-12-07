@@ -18,6 +18,7 @@
    [app.loggers.audit :as-alias audit]
    [app.loggers.webhooks :as-alias webhooks]
    [app.rpc :as-alias rpc]
+   [app.rpc.commands.profile :as profile]
    [app.rpc.commands.projects :as projects]
    [app.rpc.commands.teams :as teams]
    [app.rpc.doc :as-alias doc]
@@ -37,7 +38,7 @@
 (defn create-file
   [{:keys [::db/conn] :as cfg}
    {:keys [id name project-id is-shared revn
-           modified-at deleted-at create-page page-id
+           modified-at deleted-at create-page page-id page-background
            ignore-sync-until features]
     :or {is-shared false revn 0 create-page true}
     :as params}]
@@ -57,7 +58,8 @@
                                  :created-at modified-at
                                  :deleted-at deleted-at}
                                 {:create-page create-page
-                                 :page-id page-id})]
+                                 :page-id page-id
+                                 :page-background page-background})]
 
         (bfc/insert-file! cfg file)
 
@@ -105,9 +107,15 @@
                      (set/difference cfeat/frontend-only-features)
                      (set/union features))
 
+        ;; The first page of a new file starts with the creator's default
+        ;; canvas color, when they chose one in their settings.
+        page-bg  (-> (profile/get-profile conn profile-id)
+                     (get-in [:props :default-page-background]))
+
         params   (-> params
                      (assoc :profile-id profile-id)
-                     (assoc :features features))]
+                     (assoc :features features)
+                     (assoc :page-background page-bg))]
 
     (quotes/check! cfg {::quotes/id ::quotes/files-per-project
                         ::quotes/team-id team-id

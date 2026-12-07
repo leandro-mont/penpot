@@ -147,3 +147,18 @@
              (outer-swaps file :inner-copy)))
     ;; but inside the main of :mid-copy, so it is part of its definition
     (t/is (= {} (outer-swaps file :mid-copy)))))
+
+(t/deftest make-file-data-sets-first-page-background
+  (let [page-id (thi/new-id! :page)
+        data    (ctf/make-file-data (thi/new-id! :file) page-id "#1E1E1E")]
+    (t/is (= "#1E1E1E" (get-in data [:pages-index page-id :background])))))
+
+(t/deftest make-file-data-without-background-keeps-canvas-fallback
+  (let [page-id (thi/new-id! :page)
+        data    (ctf/make-file-data (thi/new-id! :file) page-id)]
+    (t/is (not (contains? (get-in data [:pages-index page-id]) :background)))))
+
+(t/deftest make-file-passes-page-background-to-first-page
+  (let [file    (ctf/make-file {:name "Test"} :page-background "#1E1E1E")
+        page-id (first (get-in file [:data :pages]))]
+    (t/is (= "#1E1E1E" (get-in file [:data :pages-index page-id :background])))))

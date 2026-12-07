@@ -181,8 +181,14 @@
                           (get :pages-index))
               unames  (cfh/get-used-names pages)
               name    (cfh/generate-unique-name "Page" unames :immediate-suffix? true)
-              changes (-> (pcb/empty-changes it)
-                          (pcb/add-empty-page id name))]
+              bg      (get-in state [:profile :props :default-page-background])
+              changes (if (some? bg)
+                        (-> (pcb/empty-changes it)
+                            (pcb/add-page (ctp/make-empty-page {:id id
+                                                                :name name
+                                                                :background bg})))
+                        (-> (pcb/empty-changes it)
+                            (pcb/add-empty-page id name)))]
 
           (rx/concat
            (rx/of (dch/commit-changes changes))

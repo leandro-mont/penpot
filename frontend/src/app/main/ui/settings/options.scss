@@ -73,3 +73,21 @@
   align-items: center;
   gap: var(--sp-xs);
 }
+
+.canvas-settings {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--sp-xxl);
+}
+
+.canvas-settings-hint {
+  color: var(--color-foreground-secondary);
+  margin-block-end: var(--sp-s);
+}
+
+.canvas-settings-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-m);
+  margin-block-end: var(--sp-xl);
+}

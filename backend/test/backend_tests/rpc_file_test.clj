@@ -3857,3 +3857,34 @@
     (t/is (th/ex-of-type? (:error out) :assertion))
     (t/is (th/ex-of-code? (:error out) :data-validation))
     (t/is (not (contains? (get-in stored [:data :pages-index]) page-id)))))
+
+(defn- get-first-page
+  [file-id]
+  (let [data (-> (bfc/get-file th/*system* file-id {:realize? true})
+                 (get :data))]
+    (get-in data [:pages-index (first (:pages data))])))
+
+(t/deftest create-file-uses-default-page-background
+  (let [prof (th/create-profile* 1 {:is-active true})
+        out1 (th/command! {::th/type :update-profile-props
+                           ::rpc/profile-id (:id prof)
+                           :props {:default-page-background "#1E1E1E"}})
+        out2 (th/command! {::th/type :create-file
+                           ::rpc/profile-id (:id prof)
+                           :project-id (:default-project-id prof)
+                           :name "dark canvas"})]
+    (t/is (nil? (:error out1)))
+    (t/is (nil? (:error out2)))
+    (t/is (= "#1E1E1E"
+             (:background (get-first-page (-> out2 :result :id)))))))
+
+(t/deftest create-file-without-default-keeps-canvas-fallback
+  (let [prof (th/create-profile* 1 {:is-active true})
+        out  (th/command! {::th/type :create-file
+                           ::rpc/profile-id (:id prof)
+                           :project-id (:default-project-id prof)
+                           :name "default canvas"})
+        page (get-first-page (-> out :result :id))]
+    (t/is (nil? (:error out)))
+    (t/is (some? page))
+    (t/is (not (contains? page :background)))))
