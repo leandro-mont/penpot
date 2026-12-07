@@ -10,10 +10,12 @@
    [app.main.data.helpers :as dsh]
    [app.main.data.persistence :as dps]
    [app.main.store :as st]
+   [app.plugins.comments :as comments]
    [app.plugins.file :as file]
    [app.plugins.management :as management]
    [app.plugins.page :as page]
    [app.plugins.parser :as parser]
+   [app.plugins.register :as r]
    [app.plugins.shape :as shape]
    [app.util.object :as obj]
    [app.util.theme :as theme]
@@ -103,6 +105,39 @@
     (if (and (= :saved new-status) (not= new-status old-status))
       ::void ;; Changed but void
       ::not-changed)))
+
+;; A thread changes when it is created, gets a new comment, is edited
+;; or is resolved. Reading a thread only changes its unread count, which
+;; is local to the user, so it is ignored. Removed threads are left out:
+;; there is nothing left for the plugin to read.
+(defn- thread-content
+  [thread]
+  (dissoc thread :count-unread-comments))
+
+(defn changed-threads
+  "Returns the threads of `new-threads` that are new or different from
+  their version in `old-threads`, in creation order."
+  [old-threads new-threads]
+  (->> (vals new-threads)
+       (remove #(= (thread-content %)
+                   (some-> (get old-threads (:id %)) thread-content)))
+       (sort-by :seqn)))
+
+(defmethod handle-state-change "commentchange"
+  [_ plugin-id old-val new-val _]
+  (let [old-threads (:comment-threads old-val)
+        new-threads (:comment-threads new-val)
+        file-id     (:current-file-id new-val)]
+    (if (or (identical? old-threads new-threads)
+            (nil? file-id)
+            (not (r/check-permission plugin-id "comment:read")))
+      ::not-changed
+      (let [threads (changed-threads old-threads new-threads)]
+        (if (empty? threads)
+          ::not-changed
+          (->> threads
+               (map #(comments/comment-thread-proxy plugin-id file-id (:page-id %) %))
+               (apply array)))))))
 
 (defmethod handle-state-change :default
   [_ _ _ _ _]

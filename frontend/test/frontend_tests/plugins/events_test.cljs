@@ -87,3 +87,27 @@
             (done))
           20))
        20))))
+
+(defn- thread
+  [seqn & {:as attrs}]
+  (merge {:id (uuid/next) :seqn seqn :content "Hello" :is-resolved false} attrs))
+
+(t/deftest changed-threads-lists-new-and-updated-threads
+  (let [kept     (thread 1)
+        edited   (thread 2)
+        removed  (thread 3)
+        old-map  {(:id kept) kept (:id edited) edited (:id removed) removed}
+        edited*  (assoc edited :content "@claude please review")
+        created  (thread 4)
+        new-map  {(:id kept) kept (:id edited) edited* (:id created) created}]
+    (t/is (= [edited* created] (events/changed-threads old-map new-map)))))
+
+(t/deftest changed-threads-ignores-unread-count
+  (let [seen  (thread 1 :count-unread-comments 2)
+        seen* (assoc seen :count-unread-comments 0)]
+    (t/is (empty? (events/changed-threads {(:id seen) seen} {(:id seen*) seen*})))))
+
+(t/deftest changed-threads-lists-resolved-threads
+  (let [open     (thread 1)
+        resolved (assoc open :is-resolved true)]
+    (t/is (= [resolved] (events/changed-threads {(:id open) open} {(:id resolved) resolved})))))

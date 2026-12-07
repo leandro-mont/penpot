@@ -112,6 +112,7 @@ export interface Penpot extends Omit<
    *  - contentsave: event emitted after the file content is saved in the backend. The callback receives no arguments.
    *  - contentrollback: event emitted after the backend rejected some changes and they were undone in the workspace. The callback receives a `ContentRollback` with the files, pages and shapes affected.
    *  - finish: event emitted when the current file is closed. The callback will receive the id of the closed file.
+   *  - commentchange: event emitted when comment threads of the current file are created, get new comments, are edited or are resolved. The callback receives the changed `CommentThread` list. Requires the `comment:read` permission.
    *
    * @param type The event type to listen for.
    * @param callback The callback function to execute when the event is triggered.
@@ -1904,6 +1905,13 @@ export interface EventsMap {
    * outside the listed ones may have changed too.
    */
   readonly contentrollback: ContentRollback;
+
+  /**
+   * The `commentchange` event is triggered when comment threads of the
+   * current file are created, get new comments, are edited or are resolved.
+   * Requires the `comment:read` permission.
+   */
+  readonly commentchange: CommentThread[];
 }
 
 /**

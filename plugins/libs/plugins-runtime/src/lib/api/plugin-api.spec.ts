@@ -236,6 +236,35 @@ describe('Plugin api', () => {
       });
     });
 
+    describe('commentchange', () => {
+      it('registers the listener with comment:read', () => {
+        const callback = vi.fn();
+
+        api.penpot.on('commentchange', callback);
+
+        expect(pluginManager.registerListener).toHaveBeenCalledWith(
+          'commentchange',
+          callback,
+          undefined,
+        );
+      });
+
+      it('requires comment:read', () => {
+        const { penpot } = createApi({
+          ...pluginManager,
+          manifest: {
+            ...pluginManager.manifest,
+            permissions: ['content:read'],
+          },
+        } as any);
+
+        expect(() => penpot.on('commentchange', vi.fn())).toThrow(
+          'Permission comment:read is not granted',
+        );
+        expect(pluginManager.registerListener).not.toHaveBeenCalled();
+      });
+    });
+
     it('get file state', () => {
       const examplePage = {
         name: 'test',

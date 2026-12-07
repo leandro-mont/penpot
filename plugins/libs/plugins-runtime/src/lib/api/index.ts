@@ -47,6 +47,7 @@ export const validEvents = [
   'shapechange',
   'contentsave',
   'contentrollback',
+  'commentchange',
 ] as const;
 
 export function createApi(
@@ -182,6 +183,11 @@ export function createApi(
 
       // To suscribe to events needs the read permission
       checkPermission('content:read', false);
+
+      // Comment events expose the comment threads
+      if (type === 'commentchange') {
+        checkPermission('comment:read', false);
+      }
 
       return plugin.registerListener(type, callback, props);
     },

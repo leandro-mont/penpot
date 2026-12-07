@@ -132,6 +132,12 @@ The `Image` type is a legacy type. Images are now typically embedded in a `Fill`
 `ImageData` object, i.e. the `fills` property of of a shape (e.g. a `Rectangle`) will contain a fill where `fillImage` is set.
 Use the `export_shape` and `import_image` tools to export and import images.
 
+# Comments addressed to you
+
+Users can address you in Penpot comments by writing `@claude`, `@ai` or `@mcp`. When asked to look at comments
+or pending requests, use the `find_agent_mentions` tool, act on each request, and answer in the same thread with
+`thread.reply(text)`. Resolve a thread only when the user asks you to.
+
 # Layout Systems
 
 Boards can have layout systems that automatically control the positioning and spacing of their children:
