@@ -5123,6 +5123,10 @@ msgstr "Align top"
 msgid "shortcuts.align-vcenter"
 msgstr "Align center vertically"
 
+#: src/app/main/ui/settings/shortcuts.cljs:611
+msgid "shortcuts.apply-figma-preset"
+msgstr "Apply Figma-style preset"
+
 #: src/app/main/data/workspace/shortcuts.cljs:344
 msgid "shortcuts.artboard-selection"
 msgstr "Create board from selection"

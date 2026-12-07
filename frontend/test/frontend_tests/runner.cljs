@@ -32,6 +32,7 @@
    [frontend-tests.data.pointer-map-test]
    [frontend-tests.data.profile-test]
    [frontend-tests.data.repo-test]
+   [frontend-tests.data.shortcuts-presets-test]
    [frontend-tests.data.store-test]
    [frontend-tests.data.svg-upload-test]
    [frontend-tests.data.team-test]
@@ -288,6 +289,7 @@
    'frontend-tests.data.pointer-map-test
    'frontend-tests.data.profile-test
    'frontend-tests.data.repo-test
+   'frontend-tests.data.shortcuts-presets-test
    'frontend-tests.data.store-test
    'frontend-tests.data.exports-assets-test
    'frontend-tests.data.exports-files-test

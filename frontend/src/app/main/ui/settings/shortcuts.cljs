@@ -9,6 +9,7 @@
    [app.main.data.modal :as modal]
    [app.main.data.notifications :as ntf]
    [app.main.data.shortcuts :as ds]
+   [app.main.data.shortcuts-presets :as presets]
    [app.main.data.viewer.shortcuts :as vsc]
    [app.main.data.workspace.path.shortcuts :as psc]
    [app.main.data.workspace.shortcuts :as wsc]
@@ -485,6 +486,18 @@
                (->> (wapi/create-blob shortcuts-json "application/json")
                     (dom/trigger-download filename))))))
 
+        on-apply-figma-preset
+        (mf/use-fn
+         (mf/deps all-shortcuts-raw custom-shortcuts)
+         (fn [_]
+           (let [{:keys [shortcuts skipped]} (sanitize-imported-shortcuts
+                                              (presets/get-figma-preset))]
+             (st/emit! (modal/show {:type :import-shortcuts-diff-modal
+                                    :imported-shortcuts shortcuts
+                                    :skipped-entries skipped
+                                    :custom-shortcuts custom-shortcuts
+                                    :all-shortcuts-raw all-shortcuts-raw})))))
+
         on-file-selected
         (mf/use-fn
          (mf/deps all-shortcuts-raw custom-shortcuts)
@@ -593,6 +606,9 @@
                                    :on-click on-import-file}
            [:div {:class (stl/css :import-menu-item)}
             [:div (tr "labels.import")]]]
+          [:> dropdown-menu-item* {:class (stl/css :import-export-menu-item)
+                                   :on-click on-apply-figma-preset}
+           (tr "shortcuts.apply-figma-preset")]
           (when has-custom-shortcuts
             [:> dropdown-menu-item* {:class (stl/css :import-export-menu-item)
                                      :on-click on-export}

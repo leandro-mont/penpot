@@ -5173,6 +5173,10 @@ msgstr "Alinear arriba"
 msgid "shortcuts.align-vcenter"
 msgstr "Alinear al centro verticalmente"
 
+#: src/app/main/ui/settings/shortcuts.cljs:611
+msgid "shortcuts.apply-figma-preset"
+msgstr "Aplicar atajos estilo Figma"
+
 #: src/app/main/data/workspace/shortcuts.cljs:344
 msgid "shortcuts.artboard-selection"
 msgstr "Crear tablero desde la selección"
