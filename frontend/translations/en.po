@@ -1550,6 +1550,22 @@ msgstr "Press the button \"Add webhook\" to add one."
 msgid "dashboard.webhooks.empty.no-webhooks"
 msgstr "No webhooks created so far."
 
+#: src/app/main/ui/settings/options.cljs:111
+msgid "dashboard.workspace-settings.title"
+msgstr "Workspace"
+
+#: src/app/main/ui/settings/options.cljs:104
+msgid "dashboard.workspace-settings.toolbar-bottom"
+msgstr "Toolbar at the bottom"
+
+#: src/app/main/ui/settings/options.cljs:115
+msgid "dashboard.workspace-settings.toolbar-position"
+msgstr "Toolbar position"
+
+#: src/app/main/ui/settings/options.cljs:103
+msgid "dashboard.workspace-settings.toolbar-top"
+msgstr "Toolbar at the top"
+
 #: src/app/main/ui/settings.cljs:42
 msgid "dashboard.your-account-title"
 msgstr "Your account"

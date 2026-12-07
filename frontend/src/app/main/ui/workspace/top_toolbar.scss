@@ -54,6 +54,46 @@
       visibility: hidden;
     }
   }
+
+  // Docked at the bottom of the viewport. Uses the same position and offset
+  // variables, measured from the bottom edge instead of the top one.
+  &.bottom {
+    --toolbar-position-y: var(--sp-l);
+
+    inset-block-start: auto;
+    inset-block-end: calc(var(--toolbar-position-y) + var(--toolbar-offset-y));
+    flex-direction: column-reverse;
+    transition:
+      inset-block-end 0.3s,
+      block-size 0.3s,
+      opacity 0.3s;
+
+    .toolbar-handler {
+      inset-block-start: 0;
+      inset-block-end: auto;
+    }
+
+    .toolbar-group-flyout {
+      inset-block-start: auto;
+      inset-block-end: 140%;
+      margin-block-start: 0;
+      margin-block-end: var(--sp-xxs);
+    }
+  }
+
+  // Keeps the toolbar above the color and typography palettes.
+  &.bottom.above-palette {
+    --toolbar-position-y: #{px2rem(96)};
+  }
+
+  &.bottom.hidden {
+    --toolbar-position-y: 0px;
+    --toolbar-offset-y: -4px;
+
+    border-radius: $br-8 $br-8 0 0;
+    border-block-start: $b-2 solid var(--menu-border-color);
+    border-block-end: 0;
+  }
 }
 
 .toolbar-options {

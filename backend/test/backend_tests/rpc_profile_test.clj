@@ -2188,3 +2188,21 @@
            (t/is (th/success? prep) headers)
            (t/is (th/success? reg) headers)
            (t/is (= expected (sent-public-uri mock)) headers))))))
+
+(t/deftest update-profile-props-accepts-toolbar-position
+  (let [profile (th/create-profile* 1)
+        out     (th/command! {::th/type :update-profile-props
+                              ::rpc/profile-id (:id profile)
+                              :props {:toolbar-position :bottom}})
+        saved   (-> (th/db-get :profile {:id (:id profile)})
+                    (profile/decode-row))]
+    (t/is (nil? (:error out)))
+    (t/is (= :bottom (get-in saved [:props :toolbar-position])))))
+
+(t/deftest update-profile-props-rejects-unknown-toolbar-position
+  (let [profile (th/create-profile* 1)
+        out     (th/command! {::th/type :update-profile-props
+                              ::rpc/profile-id (:id profile)
+                              :props {:toolbar-position :left}})]
+    (t/is (th/ex-of-type? (:error out) :validation))
+    (t/is (th/ex-of-code? (:error out) :params-validation))))

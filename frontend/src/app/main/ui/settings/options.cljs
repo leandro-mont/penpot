@@ -15,6 +15,7 @@
    [app.main.router :as rt]
    [app.main.store :as st]
    [app.main.ui.components.forms :as fm]
+   [app.main.ui.ds.controls.select :refer [select*]]
    [app.main.ui.ds.controls.switch :refer [switch*]]
    [app.main.ui.ds.foundations.assets.icon :refer [icon*]]
    [app.main.ui.ds.foundations.typography :as t]
@@ -91,6 +92,30 @@
        :data-testid "submit-lang-change"
        :class (stl/css :btn-primary)}]]))
 
+(defn- on-toolbar-position-change
+  [position]
+  (st/emit! (du/update-profile-props {:toolbar-position (keyword position)})))
+
+(mf/defc workspace-settings*
+  [{:keys [toolbar-position]}]
+  (let [locale  (mf/deref i18n/locale)
+        options (mf/with-memo [locale]
+                  [{:id "top" :label (tr "dashboard.workspace-settings.toolbar-top")}
+                   {:id "bottom" :label (tr "dashboard.workspace-settings.toolbar-bottom")}])]
+    [:section {:class (stl/css :workspace-settings)
+               :aria-labelledby "workspace-settings-title"}
+     [:> heading* {:level 3
+                   :typography t/headline-small
+                   :class (stl/css :section-title)
+                   :id "workspace-settings-title"}
+      (tr "dashboard.workspace-settings.title")]
+     [:div {:class (stl/css :workspace-settings-row)}
+      [:> select* {:default-selected (name (or toolbar-position :top))
+                   :options options
+                   :aria-label (tr "dashboard.workspace-settings.toolbar-position")
+                   :on-change on-toolbar-position-change
+                   :data-testid "setting-toolbar-position"}]]]))
+
 (defn ^:private go-settings-feedback
   [event]
   (dom/prevent-default event)
@@ -126,7 +151,8 @@
 (mf/defc options-page*
   []
   (let [profile (mf/deref refs/profile)
-        renderer (or (-> profile :props :renderer) :svg)]
+        renderer (or (-> profile :props :renderer) :svg)
+        position (-> profile :props :toolbar-position)]
     (mf/use-effect
      #(dom/set-html-title (tr "title.settings.options")))
 
@@ -139,6 +165,7 @@
                      :class (stl/css :page-title)
                      :id "options-section-title"}
         (tr "labels.settings")]
-       [:> options-form*]]
+       [:> options-form*]
+       [:> workspace-settings* {:toolbar-position position}]]
       (when (contains? cf/flags :render-switch)
         [:> webgl-settings* {:renderer renderer}])]]))

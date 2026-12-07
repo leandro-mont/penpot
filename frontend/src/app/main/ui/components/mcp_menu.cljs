@@ -29,7 +29,7 @@
 
 (mf/defc mcp-menu*
   {::mf/wrap [mf/memo]}
-  [{:keys [is-mcp-connected is-connection-requested session-id dashboard]}]
+  [{:keys [is-mcp-connected is-connection-requested session-id dashboard is-open-upwards]}]
   (let [copied-text (tr "workspace.toolbar.mcp-session-copied")
         copy-error (tr "errors.clipboard-api-unavailable")
         menu-open*   (mf/use-state false)
@@ -119,7 +119,8 @@
                                     :connected is-mcp-connected)}
         (tr "workspace.toolbar.mcp")]]]
 
-     [:div {:class (stl/css :toolbar-mcp-menu)}
+     [:div {:class (stl/css-case :toolbar-mcp-menu true
+                                 :open-upwards is-open-upwards)}
       [:> dropdown-menu* {:show menu-open?
                           :on-close on-close-menu
                           :class (stl/css :toolbar-mcp-dropdown)}

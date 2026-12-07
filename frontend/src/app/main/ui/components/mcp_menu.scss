@@ -75,6 +75,11 @@
   z-index: var(--z-index-dropdown);
   left: 0;
   top: $sz-36;
+
+  &.open-upwards {
+    top: auto;
+    bottom: $sz-36;
+  }
 }
 
 // Same look as the workspace main menu (`.base-menu` in main_menu.scss).

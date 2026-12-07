@@ -73,3 +73,14 @@
   align-items: center;
   gap: var(--sp-xs);
 }
+
+.workspace-settings {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--sp-xxl);
+}
+
+.workspace-settings-row {
+  inline-size: $sz-500;
+  margin-block-end: var(--sp-xl);
+}

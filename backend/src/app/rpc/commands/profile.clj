@@ -78,7 +78,8 @@
    [:workspace-visited {:optional true} ::sm/boolean]
    [:custom-shortcuts {:optional true}
     [:map-of {:gen/max 10} :keyword [:map-of :keyword :string]]]
-   [:nudge {:optional true} schema:nudge]])
+   [:nudge {:optional true} schema:nudge]
+   [:toolbar-position {:optional true} [::sm/one-of #{:top :bottom}]]])
 
 (def schema:props-writeable
   "Props schema for user-writable fields (excludes system-managed keys)."

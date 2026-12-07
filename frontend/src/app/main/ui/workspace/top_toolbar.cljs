@@ -47,6 +47,10 @@
                  (if (or is-path-editing is-path-drawing) true visibility)))
              st/state))
 
+(def ^:private toolbar-at-bottom-ref
+  (l/derived #(= :bottom (get-in % [:profile :props :toolbar-position]))
+             st/state))
+
 (def grouped-tools
   {:shapes {:default-tool :rect
             :tools {:rect {:icon i/rectangle}
@@ -98,7 +102,7 @@
 (mf/defc group-tool*
   {::mf/private true
    ::mf/wrap [mf/memo]}
-  [{:keys [group drawtool on-select-tool]}]
+  [{:keys [group drawtool on-select-tool tooltip-placement]}]
   (let [li-ref         (mf/use-ref nil)
         flyout-ref     (mf/use-ref nil)
 
@@ -245,7 +249,7 @@
          [:li {:key (name id)
                :role "none"}
           [:> icon-button* {:variant "ghost"
-                            :tooltip-placement "bottom"
+                            :tooltip-placement tooltip-placement
                             :role "menuitemradio"
                             :aria-label (tool-label id)
                             :aria-pressed (= drawtool id)
@@ -257,7 +261,7 @@
 (mf/defc image-upload-tool*
   {::mf/private true
    ::mf/wrap [mf/memo]}
-  []
+  [{:keys [tooltip-placement]}]
   (let [ref      (mf/use-ref nil)
         file-id  (mf/use-ctx ctx/current-file-id)
 
@@ -283,7 +287,7 @@
 
     [:*
      [:> icon-button* {:variant "ghost"
-                       :tooltip-placement "bottom"
+                       :tooltip-placement tooltip-placement
                        :aria-label (tool-label :image)
                        :icon i/img
                        :on-click on-display-uploader}]
@@ -300,6 +304,10 @@
         selected-edition      (mf/deref refs/selected-edition)
         rulers-enabled        (mf/deref refs/rulers?)
         toolbar-hidden        (mf/deref toolbar-hidden-ref)
+        at-bottom             (mf/deref toolbar-at-bottom-ref)
+        tooltip-placement     (if at-bottom "top" "bottom")
+        palette-open          (or (contains? layout :colorpalette)
+                                  (contains? layout :textpalette))
         mcp                   (mf/deref refs/mcp)
 
         plugins-enabled? (features/active-feature? @st/state "plugins/runtime")
@@ -363,12 +371,14 @@
              :tab-index "0"
              :class (stl/css-case :toolbar true
                                   :no-rulers (not rulers-enabled)
-                                  :hidden toolbar-hidden)}
+                                  :hidden toolbar-hidden
+                                  :bottom at-bottom
+                                  :above-palette (and at-bottom palette-open))}
        [:ul {:class (stl/css :toolbar-options)
              :data-testid "toolbar-options"}
         [:li {:class (stl/css :toolbar-option)}
          [:> icon-button* {:variant "ghost"
-                           :tooltip-placement "bottom"
+                           :tooltip-placement tooltip-placement
                            :aria-pressed (and (nil? selected-drawing-tool)
                                               (not selected-edition))
                            :aria-label (tr "workspace.toolbar.move"  (sc/get-tooltip :move))
@@ -377,7 +387,7 @@
 
         [:li {:class (stl/css :toolbar-option)}
          [:> icon-button* {:variant "ghost"
-                           :tooltip-placement "bottom"
+                           :tooltip-placement tooltip-placement
                            :aria-pressed (= selected-drawing-tool :frame)
                            :aria-label (tool-label :frame)
                            :icon i/board
@@ -387,11 +397,12 @@
         [:> group-tool* {:key :shapes
                          :group (get grouped-tools :shapes)
                          :drawtool selected-drawing-tool
+                         :tooltip-placement tooltip-placement
                          :on-select-tool on-select-tool}]
 
         [:li {:class (stl/css :toolbar-option)}
          [:> icon-button* {:variant "ghost"
-                           :tooltip-placement "bottom"
+                           :tooltip-placement tooltip-placement
                            :aria-pressed (= selected-drawing-tool :text)
                            :aria-label (tool-label :text)
                            :icon i/text
@@ -399,11 +410,12 @@
                            :data-tool "text"}]]
 
         [:li {:class (stl/css :toolbar-option)}
-         [:> image-upload-tool*]]
+         [:> image-upload-tool* {:tooltip-placement tooltip-placement}]]
 
         [:> group-tool* {:key :free-draw
                          :group (get grouped-tools :free-draw)
                          :drawtool selected-drawing-tool
+                         :tooltip-placement tooltip-placement
                          :on-select-tool on-select-tool}]
 
         (when separator?
@@ -412,7 +424,7 @@
         (when plugins-enabled?
           [:li {:class (stl/css :toolbar-option)}
            [:> icon-button* {:variant "ghost"
-                             :tooltip-placement "bottom"
+                             :tooltip-placement tooltip-placement
                              :aria-label (tool-label :plugins)
                              :icon i/puzzle
                              :on-click on-display-plugins-manager
@@ -421,7 +433,7 @@
         (when *assert*
           [:li {:class (stl/css :toolbar-option)}
            [:> icon-button* {:variant "ghost"
-                             :tooltip-placement "bottom"
+                             :tooltip-placement tooltip-placement
                              :aria-pressed (contains? layout :debug-panel)
                              :aria-label (tool-label :debug)
                              :icon i/bug
@@ -431,7 +443,8 @@
           [:li {:class (stl/css :toolbar-option)}
            [:> mcp-menu* {:is-mcp-connected mcp-connected?
                           :is-connection-requested (:connection-requested mcp)
-                          :session-id (:session-id mcp)}]])]
+                          :session-id (:session-id mcp)
+                          :is-open-upwards at-bottom}]])]
 
        [:button {:title (tr "workspace.toolbar.toggle-toolbar")
                  :aria-label (tr "workspace.toolbar.toggle-toolbar")
