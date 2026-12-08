@@ -1,0 +1,35 @@
+{
+  "id": "../",
+  "name": "Penpot",
+  "short_name": "Penpot",
+  "description": "Penpot is the open-source design platform for teams that build digital products at scale.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "display_override": [
+    "tabbed",
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-new",
+      "auto"
+    ]
+  },
+  "background_color": "#18181a",
+  "theme_color": "#18181a",
+  "icons": [
+    {
+      "src": "app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
